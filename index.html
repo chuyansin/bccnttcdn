@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo Toàn cảnh Hệ thống CNTT - Cảng Đà Nẵng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            /* slate-50 */
+        }
+
+        .section-title {
+            @apply text-3xl font-bold text-slate-800 text-center mb-2;
+        }
+
+        .section-subtitle {
+            @apply text-center text-slate-500 mb-12 max-w-2xl mx-auto;
+        }
+
+        .card {
+            @apply bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300;
+        }
+
+        .nav-link {
+            @apply text-slate-600 hover:text-blue-600 font-semibold transition-colors duration-300;
+        }
+
+        .stat-card {
+            @apply bg-white p-6 rounded-lg shadow-md text-center border-t-4 border-blue-500;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: #e2e8f0;
+            /* slate-200 */
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            position: relative;
+            width: 50%;
+            padding: 20px 40px;
+            box-sizing: border-box;
+        }
+
+        .timeline-item:nth-child(odd) {
+            left: 0;
+            padding-right: 20px;
+            text-align: right;
+        }
+
+        .timeline-item:nth-child(even) {
+            left: 50%;
+            padding-left: 20px;
+            text-align: left;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: white;
+            border: 4px solid #3b82f6;
+            /* blue-500 */
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .timeline-item:nth-child(even)::after {
+            left: -10px;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        #gemini-response h3 { @apply text-lg font-bold mt-4 mb-2; }
+        #gemini-response ul { @apply list-disc list-inside space-y-1; }
+        #gemini-response li { @apply ml-4; }
+        #gemini-response p { @apply mb-2; }
+    </style>
+</head>
+
+<body>
+    <!-- Header & Navigation -->
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 border-b border-slate-200">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3">
+                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJgAAACWCAMAAAD2b2CVAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAKeUExURQAAAP/lAP/kAP/jAP/jAP+A/4D/gP/iAP/lAP/iAP/iAP/jAP/jAP/iAP/kAP/lAP/jAP/kAP/jAP/kAP/kAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/kAP/kAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/kAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/jAP/kAP/jAP/kAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/kAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/kAP/kAP/jAP/jAP/kAP/kAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/kAP/kAP/jAP/kAP/kAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/kAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/kAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/jAP/j-wAAAABJRU5ErkJggg==" alt="Logo Cảng Đà Nẵng" class="h-12">
+                </div>
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#overview" class="nav-link">Hiện Trạng</a>
+                    <a href="#achievements" class="nav-link">Thành Tựu</a>
+                    <a href="#strategy" class="nav-link">Chiến Lược</a>
+                    <a href="#gemini-interaction" class="nav-link">Phân Tích AI</a>
+                    <a href="#recommendations" class="nav-link">Kiến Nghị</a>
+                </nav>
+                <button id="mobile-menu-button" class="md:hidden p-2 rounded-md text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="menu"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-4 pb-4">
+            <a href="#overview" class="block py-2 nav-link">Hiện Trạng</a>
+            <a href="#achievements" class="block py-2 nav-link">Thành Tựu</a>
+            <a href="#strategy" class="block py-2 nav-link">Chiến Lược</a>
+            <a href="#gemini-interaction" class="block py-2 nav-link">Phân Tích AI</a>
+            <a href="#recommendations" class="block py-2 nav-link">Kiến Nghị</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="relative h-[60vh] bg-cover bg-center text-white flex items-center justify-center" style="background-image: url('data:image/jpeg;base64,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ooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD4r/AOCtv/KKP9rn/snOs/8Ao1frj+wX/wAmgePf+xS1T/0zW9fkf/wVt/5RR/tc/wDZO9Z/9Gr9cf2Cv+TQPHv/AGKmqf8Apmt6/Uv2Qf8Al4/8vP8A3I/HvtY/8wv/AE9/75H17/w+z+wD/wBGcf8AlVfCn/7b1/RX/wAENv8AgpJ+xv8A8FC/Fnxi1L9m/wDZ6/4Z21PwTYaHb+KtL+3aDqH9vW+ozao1lNv0DxPrVr5XmabOn+v83d5v8Gz958nK/oZr4A/Yy/ZR8f8A7M3/AAUW/b1+KniK00uHwd8fvGfhPxB4GvdN1ZLu7vLLTPCej6Xe/bLRfK+wyrc2L7Nrz+ZGFeTYGKKx+yvFz9eP2XfjZ+2b8ZfAP7QXwK/4KW+FfhhpHgz4i+AfDfjrx78NNO8B2Vl44+H93p+v2OqaR4c8b3HivUrO9uW1aG2h8v7b+9i8+TYm/yzR/bJ/aD+P/AOyx4f8Ajf8AEn9sb4ofCH4ZfBnwh4U0Lxh8O/iF4b8C2sHh7x3eW95Y6hq3h3xzefEjUtQv45LBLhIvK0uO2+bbtf58V8l3H7Evx+/am/4KLft02PwJ+Pvib9mfR/hf8S/A/hnxd48+HHg/SvFniXxzrV34H0zU9W0Gz1DxBJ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RQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUv/E8/+Suf+2q/wC0/wD/AAk3/CP/APCM/wBg7f7G03z/AD/7X+3edv/s3/V7vI8ny/wDj4/1vnbvl8v7/ANXUUUAf/9k=');">
+            <div class="absolute inset-0 bg-slate-900/60"></div>
+            <div class="relative z-10 text-center px-4 fade-in">
+                <h1 class="text-4xl md:text-6xl font-extrabold mb-4 tracking-tight">Toàn cảnh Hệ thống Công nghệ thông tin</h1>
+                <p class="text-xl md:text-2xl font-light text-slate-200">Nền tảng vững chắc cho Cảng Đà Nẵng vươn tầm Cảng thông minh</p>
+            </div>
+        </section>
+
+        <!-- Section 1: Overview -->
+        <section id="overview" class="py-20 bg-slate-50">
+            <div class="container mx-auto px-4">
+                <h2 class="section-title">Hiện Trạng Hệ Thống CNTT</h2>
+                <p class="section-subtitle">Một hệ thống toàn diện, được đầu tư bài bản, là xương sống cho mọi hoạt động vận hành, khai thác và quản trị tại Cảng Đà Nẵng.</p>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Card 1: Tổ chức & Nhân sự -->
+                    <div class="card fade-in">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full"><i data-lucide="users-round"></i></div>
+                            <h3 class="text-xl font-bold text-slate-800">Tổ chức & Nhân sự</h3>
+                        </div>
+                        <p class="text-slate-600">Phòng CNTT, thành lập tháng 6/2020, là đơn vị tham mưu, triển khai và quản lý toàn bộ hệ thống CNTT. Hiện có 8 thành viên (1 Trưởng phòng, 7 chuyên viên) phụ trách đa lĩnh vực từ hạ tầng, phần mềm đến truyền thông.</p>
+                    </div>
+
+                    <!-- Card 2: Hạ tầng Phần cứng -->
+                    <div class="card fade-in">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full"><i data-lucide="server"></i></div>
+                            <h3 class="text-xl font-bold text-slate-800">Hạ tầng Phần cứng</h3>
+                        </div>
+                        <p class="text-slate-600">Hệ thống được đầu tư mạnh mẽ từ 2018 với 2 site chính:</p>
+                        <ul class="list-disc list-inside mt-2 text-slate-600 space-y-1">
+                            <li><b>Data Center (Cảng Tiên Sa):</b> Trung tâm dữ liệu chính.</li>
+                            <li><b>DR Site (Văn phòng 26 BĐ):</b> Trung tâm dự phòng thảm họa.</li>
+                        </ul>
+                         <p class="text-slate-600 mt-2">Sử dụng công nghệ ảo hóa VMWare, SAN storage và hệ thống cáp quang toàn Cảng.</p>
+                    </div>
+
+                    <!-- Card 3: Hệ thống Phần mềm -->
+                    <div class="card fade-in">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full"><i data-lucide="app-window"></i></div>
+                            <h3 class="text-xl font-bold text-slate-800">Hệ thống Phần mềm</h3>
+                        </div>
+                        <p class="text-slate-600">Các phần mềm lõi được đầu tư chuyên biệt, liên kết chặt chẽ qua API, đáp ứng mọi nghiệp vụ:</p>
+                        <ul class="list-disc list-inside mt-2 text-slate-600 space-y-1">
+                            <li><b>CATOS:</b> Quản lý khai thác Container.</li>
+                            <li><b>GTOS:</b> Quản lý khai thác hàng Tổng hợp.</li>
+                            <li><b>ePORT:</b> Cổng giao tiếp điện tử với khách hàng.</li>
+                            <li><b>FAST:</b> Quản trị doanh nghiệp (ERP).</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Card 4: Sơ đồ Kiến trúc -->
+                     <div class="card fade-in md:col-span-2 lg:col-span-3">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full"><i data-lucide="network"></i></div>
+                            <h3 class="text-xl font-bold text-slate-800">Kiến trúc Hệ thống</h3>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="font-semibold text-slate-700 mb-2">Kiến trúc hạ tầng</h4>
+                                <p class="text-slate-600 mb-4">Mô hình 2 site (Data Center & DR) đảm bảo tính sẵn sàng và an toàn dữ liệu cao, kết nối qua hệ thống mạng nội bộ và Internet an toàn.</p>
+                                <img src="https://placehold.co/600x400/E2E8F0/475569?text=S%C6%A1+%C4%91%E1%BB%93+Ki%E1%BA%BFn+tr%C3%BAc+H%E1%BA%A1+t%E1%BA%A7ng" alt="Sơ đồ Kiến trúc Hạ tầng" class="rounded-lg w-full h-auto object-cover">
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-slate-700 mb-2">Kiến trúc dữ liệu & phần mềm</h4>
+                                <p class="text-slate-600 mb-4">Dữ liệu từ các phần mềm tác nghiệp (CATOS, GTOS, ePORT) được tích hợp, đồng bộ và đưa về Data Warehouse để phục vụ báo cáo quản trị (BI) và phân tích.</p>
+                                <img src="https://placehold.co/600x400/E2E8F0/475569?text=S%C6%A1+%C4%91%E1%BB%93+Ch%E1%BB%A9c+n%C4%83ng+Ph%E1%BA%A7n+m%E1%BB%81m" alt="Sơ đồ Chức năng Phần mềm" class="rounded-lg w-full h-auto object-cover">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: An toàn & Bảo mật -->
+                    <div class="card fade-in lg:col-span-3">
+                         <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full"><i data-lucide="shield-check"></i></div>
+                            <h3 class="text-xl font-bold text-slate-800">An toàn & Bảo mật</h3>
+                        </div>
+                        <p class="text-slate-600">Luôn là ưu tiên hàng đầu với các giải pháp bảo vệ đa lớp:</p>
+                        <ul class="list-disc list-inside mt-2 text-slate-600 space-y-1">
+                            <li><b>vSOC:</b> Dịch vụ giám sát và xử lý các mối đe dọa an toàn thông tin 24/7.</li>
+                            <li><b>Phần mềm diệt virus:</b> Triển khai đồng bộ trên toàn bộ server và máy người dùng cuối.</li>
+                            <li><b>Sao lưu dữ liệu:</b> Quy trình sao lưu ngoại tuyến (tape backup) định kỳ, phòng chống mã hóa dữ liệu.</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Achievements -->
+        <section id="achievements" class="py-20">
+            <div class="container mx-auto px-4">
+                <h2 class="section-title">Dấu Ấn Chuyển Đổi Số (2020-2024)</h2>
+                <p class="section-subtitle">Một hành trình tăng tốc đầy ấn tượng, đưa Cảng Đà Nẵng trở thành đơn vị tiên phong ứng dụng công nghệ trong ngành cảng biển Việt Nam.</p>
+                
+                <!-- Stats -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-20">
+                    <div class="stat-card fade-in">
+                        <p class="text-4xl font-extrabold text-blue-600 mb-2">100%</p>
+                        <p class="text-slate-600 font-medium">Hãng tàu sử dụng lệnh giao hàng điện tử (eDO)</p>
+                    </div>
+                     <div class="stat-card fade-in">
+                        <p class="text-4xl font-extrabold text-blue-600 mb-2">99%</p>
+                        <p class="text-slate-600 font-medium">Công ty Forwarder/Logistics tham gia ePORT</p>
+                    </div>
+                     <div class="stat-card fade-in">
+                        <p class="text-4xl font-extrabold text-blue-600 mb-2">99%</p>
+                        <p class="text-slate-600 font-medium">Khách hàng thanh toán trực tuyến (không dùng tiền mặt)</p>
+                    </div>
+                    <div class="stat-card fade-in">
+                        <p class="text-4xl font-extrabold text-blue-600 mb-2">8.7/10</p>
+                        <p class="text-slate-600 font-medium">Điểm hài lòng của khách hàng về hệ thống ePORT</p>
+                    </div>
+                </div>
+
+                <!-- Timeline -->
+                <div class="relative max-w-4xl mx-auto timeline">
+                    <div class="timeline-item fade-in">
+                        <div class="p-6 bg-white rounded-lg border border-slate-200 shadow-sm">
+                            <h4 class="font-bold text-lg text-blue-600 mb-1">2020</h4>
+                            <p class="text-slate-700">Ra mắt <b class="font-semibold">Cảng điện tử ePORT</b>, đặt nền móng cho cuộc cách mạng giao dịch không giấy tờ. Nâng cấp hệ thống lõi CATOS và ERP FAST.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item fade-in">
+                        <div class="p-6 bg-white rounded-lg border border-slate-200 shadow-sm">
+                             <h4 class="font-bold text-lg text-blue-600 mb-1">2021</h4>
+                            <p class="text-slate-700">Tiên phong triển khai <b class="font-semibold">Cổng tự động Autogate</b>, hiện thực hóa mục tiêu "Không dùng giấy, không tiếp xúc", giảm ùn tắc và tăng tốc độ giao nhận.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item fade-in">
+                         <div class="p-6 bg-white rounded-lg border border-slate-200 shadow-sm">
+                             <h4 class="font-bold text-lg text-blue-600 mb-1">2023</h4>
+                            <p class="text-slate-700">Làm chủ công nghệ với <b class="font-semibold">eTractor & eCPS</b> (hệ thống canh xe tự động), ứng dụng AI để tăng năng suất và đảm bảo an toàn lao động, làm lợi hàng tỷ đồng.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item fade-in">
+                        <div class="p-6 bg-white rounded-lg border border-slate-200 shadow-sm">
+                             <h4 class="font-bold text-lg text-blue-600 mb-1">2024</h4>
+                            <p class="text-slate-700">Vận hành toàn diện <b class="font-semibold">phần mềm GTOS</b>, số hóa hoàn toàn nghiệp vụ hàng tổng hợp. Mở rộng ePORT cho hàng lẻ kho CFS, hướng tới mục tiêu số hóa 100% vào năm 2025.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section 3: Strategy -->
+        <section id="strategy" class="py-20 bg-slate-50">
+            <div class="container mx-auto px-4">
+                <h2 class="section-title">Chiến Lược Phát Triển Đến 2030</h2>
+                <p class="section-subtitle">Với tầm nhìn trở thành Cảng thông minh, hiện đại, Cảng Đà Nẵng đặt ra lộ trình phát triển CNTT rõ ràng và đầy tham vọng.</p>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="card fade-in">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full"><i data-lucide="rocket"></i></div>
+                            <h3 class="text-xl font-bold text-slate-800">Giai đoạn 2025 - 2027: Tăng tốc & Hoàn thiện</h3>
+                        </div>
+                        <ul class="space-y-3 text-slate-600">
+                           <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 mt-1 shrink-0"></i><span><b>Xây dựng hệ thống quản lý tổng thể:</b> Hoàn thiện Data Warehouse, cung cấp báo cáo BI thời gian thực.</span></li>
+                           <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 mt-1 shrink-0"></i><span><b>Đầu tư phần mềm tối ưu:</b> Triển khai eTOS để tối ưu hóa kế hoạch xếp dỡ container.</span></li>
+                           <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 mt-1 shrink-0"></i><span><b>Nâng cấp hạ tầng Cloud:</b> Đảm bảo hệ thống hoạt động liên tục, an toàn, linh hoạt.</span></li>
+                           <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 mt-1 shrink-0"></i><span><b>Tăng cường an toàn thông tin:</b> Đạt tiêu chuẩn an toàn thông tin cấp độ 3.</span></li>
+                        </ul>
+                    </div>
+                    <div class="card fade-in">
+                         <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full"><i data-lucide="sparkles"></i></div>
+                            <h3 class="text-xl font-bold text-slate-800">Tầm nhìn 2030: Dẫn dắt & Tiên phong</h3>
+                        </div>
+                        <ul class="space-y-3 text-slate-600">
+                           <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 mt-1 shrink-0"></i><span><b>Cảng tự động & bán tự động:</b> Nghiên cứu và áp dụng các công nghệ mới vào khai thác bốc xếp.</span></li>
+                           <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 mt-1 shrink-0"></i><span><b>Ứng dụng mạnh mẽ AI & 5G:</b> Áp dụng AI trong dự báo thị trường, 5G trong điều hành thời gian thực.</span></li>
+                           <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 mt-1 shrink-0"></i><span><b>Hệ sinh thái Logistics thông minh:</b> Xây dựng hệ thống kết nối toàn diện với các bên liên quan (Hải quan, Hãng tàu...).</span></li>
+                           <li class="flex items-start gap-3"><i data-lucide="check-circle-2" class="w-5 h-5 text-green-500 mt-1 shrink-0"></i><span><b>Phát triển CNTT cho Cảng Liên Chiểu:</b> Xây dựng hệ thống CNTT bài bản, thông minh, an toàn và có khả năng mở rộng.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Gemini API Section -->
+        <section id="gemini-interaction" class="py-20 bg-white">
+            <div class="container mx-auto px-4">
+                <div class="text-center">
+                    <span class="text-blue-600 font-semibold">TÍNH NĂNG TƯƠNG TÁC</span>
+                    <h2 class="section-title mt-2">Phân Tích & Hỏi Đáp Cùng AI</h2>
+                    <p class="section-subtitle">Tương tác trực tiếp với Trợ lý AI (Gemini) để có những phân tích sâu sắc hơn hoặc tóm tắt nhanh nội dung của báo cáo này, giúp Ban Lãnh đạo đưa ra quyết định dựa trên dữ liệu.</p>
+                </div>
+
+                <div class="max-w-4xl mx-auto bg-white p-6 md:p-8 rounded-2xl shadow-lg border border-slate-200">
+                    <div id="gemini-ui">
+                        <p class="font-semibold text-slate-800 mb-4">Gợi ý một số câu hỏi cho AI:</p>
+                        <div class="grid sm:grid-cols-2 gap-3 mb-6">
+                            <button onclick="askQuestion('Phân tích SWOT cho Chiến lược CNTT 2030 của Cảng Đà Nẵng dựa trên báo cáo này.')" class="w-full text-left p-3 bg-slate-100 hover:bg-blue-50 rounded-lg border border-slate-200 transition-all duration-300 text-sm text-slate-700">
+                                <span class="font-semibold">Phân tích SWOT</span> cho Chiến lược 2030...
+                            </button>
+                            <button onclick="askQuestion('Tóm tắt những thành tựu chuyển đổi số quan trọng nhất của Cảng Đà Nẵng từ 2020 đến 2024.')" class="w-full text-left p-3 bg-slate-100 hover:bg-blue-50 rounded-lg border border-slate-200 transition-all duration-300 text-sm text-slate-700">
+                                <span class="font-semibold">Tóm tắt thành tựu</span> giai đoạn 2020-2024...
+                            </button>
+                             <button onclick="askQuestion('Đâu là những rủi ro tiềm ẩn trong việc triển khai chiến lược CNTT đến năm 2030 và đề xuất giải pháp?')" class="w-full text-left p-3 bg-slate-100 hover:bg-blue-50 rounded-lg border border-slate-200 transition-all duration-300 text-sm text-slate-700">
+                                <span class="font-semibold">Phân tích rủi ro</span> và đề xuất giải pháp...
+                            </button>
+                             <button onclick="askQuestion('Dựa trên báo cáo, vai trò của hệ thống ePORT là gì và nó mang lại lợi ích cụ thể nào cho khách hàng?')" class="w-full text-left p-3 bg-slate-100 hover:bg-blue-50 rounded-lg border border-slate-200 transition-all duration-300 text-sm text-slate-700">
+                                <span class="font-semibold">Vai trò của ePORT</span> và lợi ích...
+                            </button>
+                        </div>
+                        <div class="mb-4">
+                            <label for="user-question" class="block text-sm font-medium text-slate-700 mb-2">Hoặc, đặt câu hỏi của riêng bạn tại đây:</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="user-question" placeholder="Ví dụ: Cảng Đà Nẵng đã làm gì để tăng cường bảo mật?" class="flex-grow p-3 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-shadow">
+                                <button id="ask-button" class="bg-blue-600 text-white font-semibold px-6 py-3 rounded-md hover:bg-blue-700 transition-colors duration-300 disabled:bg-slate-400 flex items-center justify-center">
+                                    <i data-lucide="send" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="gemini-result-container" class="mt-6 p-6 bg-slate-50 rounded-lg min-h-[150px] border border-slate-200">
+                        <div id="gemini-response" class="text-slate-800 prose max-w-none">
+                            <p class="text-slate-500">Câu trả lời từ Trợ lý AI sẽ xuất hiện tại đây...</p>
+                        </div>
+                        <div id="gemini-loading" class="hidden items-center justify-center text-slate-500">
+                            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span>AI đang phân tích, vui lòng chờ...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Recommendations -->
+        <section id="recommendations" class="py-20 bg-slate-50">
+            <div class="container mx-auto px-4">
+                <h2 class="section-title">Kiến Nghị & Đề Xuất</h2>
+                <p class="section-subtitle">Để hiện thực hóa tầm nhìn chiến lược, cần tập trung vào các giải pháp nền tảng về con người, văn hóa và quản trị.</p>
+                <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                    <div class="card fade-in">
+                        <div class="flex items-center gap-4 mb-4">
+                             <div class="bg-blue-100 text-blue-600 p-3 rounded-full"><i data-lucide="user-cog"></i></div>
+                            <h3 class="text-lg font-bold text-slate-800">Phát triển Nguồn nhân lực CNTT</h3>
+                        </div>
+                        <p class="text-slate-600">Nâng tỷ lệ nhân sự CNTT từ 0.8% lên 1.5% tổng số lao động. Tăng cường đào tạo chuyên môn sâu về công nghệ mới (AI, Cloud, Big Data) và tổ chức tham quan, học tập các mô hình cảng thông minh trên thế giới.</p>
+                    </div>
+                    <div class="card fade-in">
+                         <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full"><i data-lucide="lightbulb"></i></div>
+                            <h3 class="text-lg font-bold text-slate-800">Xây dựng Văn hóa số</h3>
+                        </div>
+                        <p class="text-slate-600">Nâng cao nhận thức về chuyển đổi số một cách toàn diện thông qua truyền thông nội bộ, đưa chuyển đổi số trở thành một phần không thể thiếu trong văn hóa doanh nghiệp của Cảng Đà Nẵng.</p>
+                    </div>
+                    <div class="card fade-in">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full"><i data-lucide="database-zap"></i></div>
+                            <h3 class="text-lg font-bold text-slate-800">Tập trung Dữ liệu & Quản trị</h3>
+                        </div>
+                        <p class="text-slate-600">Xây dựng cơ sở dữ liệu tập trung, coi dữ liệu là tài sản. Sử dụng dữ liệu số để tự động hóa và hỗ trợ ra quyết định một cách nhanh chóng, chính xác, nâng cao năng lực quản trị doanh nghiệp.</p>
+                    </div>
+                    <div class="card fade-in">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full"><i data-lucide="shield-alert"></i></div>
+                            <h3 class="text-lg font-bold text-slate-800">Đầu tư cho An toàn thông tin</h3>
+                        </div>
+                        <p class="text-slate-600">Tăng cường đầu tư, đào tạo nhận thức về an toàn thông tin cho toàn thể CBCNV và thực hiện đánh giá, kiểm tra an toàn hệ thống định kỳ hàng năm để đối phó với các nguy cơ ngày càng tinh vi.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-300 py-12">
+        <div class="container mx-auto px-4 text-center">
+             <p class="font-semibold text-white text-lg">CÔNG TY CỔ PHẦN CẢNG ĐÀ NẴNG</p>
+             <p class="text-sm mt-2">Kết nối vì sự thịnh vượng</p>
+             <p class="text-xs text-slate-400 mt-6">&copy; 2025 Báo cáo được tạo bởi Trợ lý AI. Mọi thông tin dựa trên tài liệu được cung cấp.</p>
+        </div>
+    </footer>
+
+    <!-- Hidden div for report context -->
+    <div id="report-context" class="hidden">
+        Báo cáo Toàn cảnh Hệ thống CNTT Cảng Đà Nẵng.
+        Hiện trạng: Phòng CNTT thành lập 6/2020, có 8 nhân sự. Hạ tầng gồm Data Center và DR Site, ảo hóa VMWare, SAN storage. Phần mềm lõi: CATOS (container), GTOS (hàng tổng hợp), ePORT (cổng điện tử), FAST (ERP). Bảo mật có vSOC, Antivirus, backup.
+        Thành tựu chuyển đổi số (2020-2024): 100% hãng tàu dùng eDO, 99% khách hàng thanh toán online. Năm 2020 ra mắt ePORT. Năm 2021 triển khai Autogate. Năm 2023 tự phát triển eTractor và eCPS ứng dụng AI. Năm 2024 vận hành GTOS, mở rộng ePORT cho kho CFS.
+        Chiến lược đến 2030:
+        - Giai đoạn 2025-2027: Hoàn thiện Data Warehouse, triển khai eTOS tối ưu xếp dỡ, nâng cấp hạ tầng Cloud, đạt chuẩn an toàn thông tin cấp 3.
+        - Tầm nhìn 2030: Hướng tới cảng bán tự động, ứng dụng mạnh mẽ AI và 5G, xây dựng hệ sinh thái Logistics thông minh, phát triển CNTT cho Cảng Liên Chiểu.
+        Kiến nghị: Tăng nhân sự CNTT lên 1.5%, xây dựng văn hóa số, quản trị dựa trên dữ liệu, tăng cường đầu tư an toàn thông tin.
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when a link is clicked
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                 mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Fade-in animation on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Gemini API Interaction
+        const askButton = document.getElementById('ask-button');
+        const userQuestionInput = document.getElementById('user-question');
+        const geminiResponseEl = document.getElementById('gemini-response');
+        const geminiLoadingEl = document.getElementById('gemini-loading');
+        const reportContext = document.getElementById('report-context').textContent.trim();
+
+        const apiKey = ""; // API key is handled by the execution environment
+
+        async function callGemini(prompt) {
+            geminiResponseEl.innerHTML = '<p class="text-slate-500">Câu trả lời từ Trợ lý AI sẽ xuất hiện tại đây...</p>';
+            geminiResponseEl.classList.add('hidden');
+            geminiLoadingEl.classList.remove('hidden');
+            geminiLoadingEl.classList.add('flex');
+            askButton.disabled = true;
+            document.querySelectorAll('#gemini-ui button').forEach(b => b.disabled = true);
+
+
+            const fullPrompt = `Dựa trên ngữ cảnh của báo cáo CNTT Cảng Đà Nẵng sau đây: "${reportContext}". Hãy trả lời câu hỏi/yêu cầu sau đây một cách chuyên nghiệp, chi tiết và có cấu trúc: "${prompt}"`;
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{
+                    parts: [{ text: fullPrompt }]
+                }],
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const rawText = candidate.content.parts[0].text;
+                    geminiResponseEl.innerHTML = marked.parse(rawText);
+                } else {
+                    geminiResponseEl.innerHTML = '<p class="text-red-500">Không nhận được phản hồi hợp lệ từ AI. Vui lòng thử lại.</p>';
+                }
+
+            } catch (error) {
+                console.error("Lỗi khi gọi Gemini API:", error);
+                geminiResponseEl.innerHTML = `<p class="text-red-500">Đã xảy ra lỗi khi kết nối với AI. Vui lòng kiểm tra console để biết chi tiết. Lỗi: ${error.message}</p>`;
+            } finally {
+                geminiLoadingEl.classList.add('hidden');
+                geminiLoadingEl.classList.remove('flex');
+                geminiResponseEl.classList.remove('hidden');
+                askButton.disabled = false;
+                document.querySelectorAll('#gemini-ui button').forEach(b => b.disabled = false);
+            }
+        }
+
+        function askQuestion(question) {
+            userQuestionInput.value = question;
+            handleAskQuestion();
+        }
+        
+        const handleAskQuestion = () => {
+            const question = userQuestionInput.value.trim();
+            if (question) {
+                callGemini(question);
+            }
+        };
+
+        askButton.addEventListener('click', handleAskQuestion);
+        userQuestionInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleAskQuestion();
+            }
+        });
+
+    </script>
+</body>
+
+</html>
+
